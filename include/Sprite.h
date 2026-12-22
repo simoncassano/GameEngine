@@ -16,7 +16,7 @@ namespace GameEngine
         virtual void onMouseDown(const SDL_Event &event) {}
         // Fler händelsefunktioner utelämnade för att minska kodmängden i exemplet
         virtual void tick() = 0;
-        void move(int dx, int dy)
+        void move(float dx, float dy)
         {
             rect.x += dx;
             rect.y += dy;
