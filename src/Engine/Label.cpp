@@ -31,4 +31,10 @@ namespace GameEngine
         rebuildTexture(eng);
     }
 
+    void Label::setColor(Engine &eng, Color, newColor)
+    {
+        color = newColor;
+        rebuildTexture(eng);
+    }
+
 }
