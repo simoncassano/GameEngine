@@ -47,13 +47,13 @@ LIBRARY_PATHS = -Llib -L/opt/homebrew/lib
 #-------------------
 # LÄNKNING - objektfiler som används vid länkning. Enklare program utan SDL behöver normalt inte några speciella länk-flaggor
 # Mac Default LINKER_FLAGS 
-LINKER_FLAGS = 
+#LINKER_FLAGS = 
 
 # Windows default LINKER_FLAGS to enable std::print (C++23)
 #LINKER_FLAGS = -lstdc++exp
 
 # Mac LINKER_FLAGS, Om SDL3 används! 
-#LINKER_FLAGS = -lSDL3 -lSDL3_image -lSDL3_ttf
+LINKER_FLAGS = -lSDL3 -lSDL3_image -lSDL3_ttf
 
 # Mac LINKER_FLAGS, Om SDL2 används! 
 #LINKER_FLAGS = -lSDL2 -lSDL2_image -lSDL2_mixer -lSDL2_ttf
