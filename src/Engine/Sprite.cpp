@@ -1,19 +1,22 @@
-#include "Sprite.h"
-#include "Engine.h"
+#include "Engine/Sprite.h"
+#include "Engine/Engine.h"
+#include <SDL3/SDL.h>
 #include <SDL3_image/SDL_image.h>
+#include <cstdlib>
 #include <iostream>
-using namespace std;
+
 namespace GameEngine
 {
-    Sprite::Sprite(string name, float x, float y)
+    Sprite::Sprite(Engine &eng, const std::string &imagePath, float x, float y, float scale)
     {
-        image = IMG_LoadTexture(eng.getRen(), (cnts::gResPath + "/images/" + name).c_str());
+        image = IMG_LoadTexture(eng.getRen(), imagePath.c_str());
         if (!image)
         {
-            cerr << "No such file: " << name << endl;
-            exit(EXIT_FAILURE);
+            std::cerr << "No such file: " << imagePath << std::endl;
+            std::exit(EXIT_FAILURE);
         }
-        rect = {x, y, static_cast<float>(image->w), static_cast<float>(image->h)};
+        SDL_SetTextureScaleMode(image, SDL_SCALEMODE_NEAREST); // keep pixel art sharp
+        rect = {x, y, image->w * scale, image->h * scale};
     }
 
     Sprite::~Sprite()
@@ -21,14 +24,16 @@ namespace GameEngine
         SDL_DestroyTexture(image);
     }
 
-    void Sprite::draw() const
+    void Sprite::draw(Engine &eng) const
     {
-        SDL_RenderTexture(eng.getRen(), image, NULL, &rect);
+        SDL_FRect r{rect.x, rect.y, rect.w, rect.h};
+        SDL_RenderTexture(eng.getRen(), image, nullptr, &r);
     }
 
-    bool Sprite::collidedWith(SpritePtr other) const
+    bool Sprite::collidedWith(const SpritePtr &other) const
     {
-        return SDL_HasRectIntersectionFloat(&rect, &other->rect);
+        SDL_FRect a{rect.x, rect.y, rect.w, rect.h};
+        SDL_FRect b{other->rect.x, other->rect.y, other->rect.w, other->rect.h};
+        return SDL_HasRectIntersectionFloat(&a, &b);
     }
-
 }

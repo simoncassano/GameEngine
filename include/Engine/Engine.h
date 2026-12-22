@@ -1,15 +1,22 @@
 #pragma once
-#include <SDL3/SDL.h>
 #include <vector>
 #include <memory>
-#include "Constants.h"
-namespace cnts = constants;
+#include <string>
+
+// SDL types are only forward-declared so that game code never needs SDL headers
+struct SDL_Window;
+struct SDL_Renderer;
+
 namespace GameEngine
 {
-     struct EngineConfig{
+    struct EngineConfig
+    {
         int framesPerSecond = 60;
         std::string gameName = "Game";
     };
+
+    // The keys the engine reports to the game (instead of SDL key codes)
+    enum class Key { Left, Right, Up, Down, Space, Escape, Other };
 
     class Sprite;
     typedef std::shared_ptr<Sprite> SpritePtr;
@@ -17,21 +24,27 @@ namespace GameEngine
     class Engine
     {
     public:
-        explicit Engine(const EngineConfig& config);
-        Engine(const Engine&) = delete;
-        Engine& operator=(const Engine&) = delete;
+        explicit Engine(const EngineConfig &config);
+        Engine(const Engine &) = delete;
+        Engine &operator=(const Engine &) = delete;
         ~Engine();
-        SDL_Renderer *getRen() const { return ren; }
-        SDL_Window *getWin() const { return win; }
+
         void add(SpritePtr spr);
         void remove(SpritePtr spr);
         void run();
+        void quit() { running = false; }
+
+        bool isKeyDown(Key key) const;
+        int getWidth() const;
+        int getHeight() const;
+
+        SDL_Renderer *getRen() const { return ren; } // used internally by Sprite
 
     private:
         int framesPerSecond;
-        SDL_Window *win;
-        SDL_Renderer *ren;
+        bool running = false;
+        SDL_Window *win = nullptr;
+        SDL_Renderer *ren = nullptr;
         std::vector<SpritePtr> sprites, added, removed;
     };
 }
-

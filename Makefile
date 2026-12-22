@@ -20,7 +20,7 @@ CC = g++-16
 COMPILER_FLAGS = -std=c++23 -Wall -O0 -g
 
 # ALLA filer med filändelsen .cpp i foldern SRC_DIR
-SRC_FILES = $(wildcard $(SRC_DIR)/*.cpp)
+SRC_FILES = $(wildcard $(SRC_DIR)/*.cpp $(SRC_DIR)/Engine/*.cpp $(SRC_DIR)/Game/*.cpp)
 
 #-------------------
 # INKLUDERINGSFILER–var programmets header-filer finns
