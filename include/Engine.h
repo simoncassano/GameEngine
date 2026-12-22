@@ -12,7 +12,7 @@ namespace GameEngine
     class Engine
     {
     public:
-        Engine();
+        Engine(const char* gameName);
         ~Engine();
         SDL_Renderer *getRen() const { return ren; }
         SDL_Window *getWin() const { return win; }
