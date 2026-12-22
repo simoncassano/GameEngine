@@ -125,8 +125,8 @@ relocations:
   - { offset: 0x2123B, size: 0x8, addend: 0x0, symName: __ZdlPvS_, symObjAddr: 0x18, symBinAddr: 0x1000008E8, symSize: 0x18 }
   - { offset: 0x21271, size: 0x8, addend: 0x0, symName: __ZnwmPv, symObjAddr: 0x0, symBinAddr: 0x1000008D0, symSize: 0x18 }
   - { offset: 0x28AD9, size: 0x8, addend: 0x0, symName: __ZN9constantsL8gResPathE, symObjAddr: 0xD10, symBinAddr: 0x100008020, symSize: 0x0 }
-  - { offset: 0x28AE9, size: 0x8, addend: 0x0, symName: __ZN9constantsL6bg_strE, symObjAddr: 0x48E78, symBinAddr: 0x10000C048, symSize: 0x0 }
-  - { offset: 0x28AF9, size: 0x8, addend: 0x0, symName: __ZN9constantsL10sample_strE, symObjAddr: 0x48E98, symBinAddr: 0x10000C068, symSize: 0x0 }
+  - { offset: 0x28AE9, size: 0x8, addend: 0x0, symName: __ZN9constantsL6bg_strE, symObjAddr: 0x48E68, symBinAddr: 0x10000C048, symSize: 0x0 }
+  - { offset: 0x28AF9, size: 0x8, addend: 0x0, symName: __ZN9constantsL10sample_strE, symObjAddr: 0x48E88, symBinAddr: 0x10000C068, symSize: 0x0 }
   - { offset: 0x28DAB, size: 0x8, addend: 0x0, symName: __GLOBAL__sub_I_Main.cpp, symObjAddr: 0xE28, symBinAddr: 0x1000037DC, symSize: 0x14 }
   - { offset: 0x28DC3, size: 0x8, addend: 0x0, symName: __Z41__static_initialization_and_destruction_0v, symObjAddr: 0xD9C, symBinAddr: 0x100003750, symSize: 0x8C }
   - { offset: 0x28DE2, size: 0x8, addend: 0x0, symName: _main, symObjAddr: 0xA84, symBinAddr: 0x100003730, symSize: 0x20 }
