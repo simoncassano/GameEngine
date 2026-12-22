@@ -26,7 +26,8 @@ namespace GameEngine
 
     void Sprite::draw(Engine &engine) const
     {
-        SDL_FRect destination{hitbox.x, hitbox.y, hitbox.width, hitbox.height};
+        const Engine::Camera &camera = engine.getCamera();
+        SDL_FRect destination{hitbox.x - camera.getX(), hitbox.y - camera.getY(), hitbox.width, hitbox.height};
         SDL_RenderTextureRotated(engine.getRenderer(), image, nullptr, &destination, angle, nullptr, SDL_FLIP_NONE);
     }
     bool Sprite::collidedWith(const SpritePtr &other) const

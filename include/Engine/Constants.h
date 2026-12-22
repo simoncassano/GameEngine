@@ -8,6 +8,9 @@ namespace constants
     // Constants
     constexpr int gScreenWidth  { 640 };
     constexpr int gScreenHeight { 480 };
+    // The map must be at least as big as the screen
+    constexpr int gMapWidth  { 1280 };
+    constexpr int gMapHeight { 960 };
     // PATH TO YOUR RESOURCE FOLDER 'resources', 'gResPath'
     const std::string gResPath { "./resources/" };
     // PATH'S TO ALL YOUR EXTERNAL RESOURCES using 'gResPath'

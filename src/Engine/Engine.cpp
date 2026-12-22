@@ -97,8 +97,26 @@ namespace GameEngine
         return scancode != SDL_SCANCODE_UNKNOWN && SDL_GetKeyboardState(nullptr)[scancode];
     }
 
-    int Engine::getWidth() const { return constants::gScreenWidth; }
-    int Engine::getHeight() const { return constants::gScreenHeight; }
+    int Engine::getWidth() const { return constants::gMapWidth; }
+    int Engine::getHeight() const { return constants::gMapHeight; }
+
+    void Engine::Camera::update()
+    {
+        using namespace constants;
+        float centerX = gMapWidth / 2.0f;
+        float centerY = gMapHeight / 2.0f;
+
+        if (SpritePtr sprite = target.lock())
+        {
+            const Hitbox &hitbox = sprite->getHitbox();
+            centerX = hitbox.x + hitbox.width / 2;
+            centerY = hitbox.y + hitbox.height / 2;
+        }
+
+        // Never show anything outside the map
+        x = std::clamp(centerX - gScreenWidth / 2.0f, 0.0f, static_cast<float>(gMapWidth - gScreenWidth));
+        y = std::clamp(centerY - gScreenHeight / 2.0f, 0.0f, static_cast<float>(gMapHeight - gScreenHeight));
+    }
 
     void Engine::run()
     {
@@ -120,49 +138,70 @@ namespace GameEngine
                     break;
                 case SDL_EVENT_KEY_DOWN:
                     if (!event.key.repeat)
+                    {
                         for (SpritePtr sprite : sprites)
+                        {
                             sprite->onKeyDown(*this, toKey(event.key.key));
+                        }
+                    }
                     break;
                 case SDL_EVENT_MOUSE_BUTTON_DOWN:
                     for (SpritePtr sprite : sprites)
+                    {
                         sprite->onMouseDown(*this, event.button.x, event.button.y);
+                    }
                     break;
                 }
             }
 
             // 2. Update
             for (SpritePtr sprite : sprites)
+            {
                 sprite->tick(*this);
+            }
 
             // 3. Collisions
             for (size_t i = 0; i < sprites.size(); i++)
+            {
                 for (size_t j = i + 1; j < sprites.size(); j++)
+                {
                     if (sprites[i]->collidedWith(sprites[j]))
                     {
                         sprites[i]->onCollisionWith(*this, sprites[j]);
                         sprites[j]->onCollisionWith(*this, sprites[i]);
                     }
+                }
+            }
 
             // 4. Apply adds/removes (deferred so the lists aren't changed while iterating)
             for (SpritePtr sprite : spritesToAdd)
+            {
                 sprites.push_back(sprite);
+            }
             spritesToAdd.clear();
 
             for (SpritePtr sprite : spritesToRemove)
+            {
                 std::erase(sprites, sprite);
+            }
             spritesToRemove.clear();
 
             // 5. Draw
+            camera.update();
             SDL_SetRenderDrawColor(renderer, 0, 0, 0, 255);
             SDL_RenderClear(renderer);
             for (SpritePtr sprite : sprites)
+            {
                 sprite->draw(*this);
+            }
             SDL_RenderPresent(renderer);
 
             // 6. Wait to keep the frame rate
             Sint64 delay = static_cast<Sint64>(nextFrameTime) - static_cast<Sint64>(SDL_GetTicks());
             if (delay > 0)
+            {
                 SDL_Delay(static_cast<Uint32>(delay));
+            }
         }
     }
 

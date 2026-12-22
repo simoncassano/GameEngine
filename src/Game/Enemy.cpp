@@ -23,7 +23,11 @@ void Enemy::tick(Engine &engine)
     move(velocityX, velocityY);
     const Hitbox &hitbox = getHitbox();
     if (hitbox.x < 0 || hitbox.x + hitbox.width > engine.getWidth())
+    {
         velocityX = -velocityX;
+    }
     if (hitbox.y < 0 || hitbox.y + hitbox.height > engine.getHeight() / 2) // enemies stay in the upper half
+    {
         velocityY = -velocityY;
+    }
 }
