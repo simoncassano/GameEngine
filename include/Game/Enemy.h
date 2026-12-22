@@ -5,9 +5,9 @@
 class Enemy : public GameEngine::Sprite
 {
 public:
-    Enemy(GameEngine::Engine &eng, float x, float y);
-    void tick(GameEngine::Engine &eng) override;
+    Enemy(GameEngine::Engine &engine, float x, float y);
+    void tick(GameEngine::Engine &engine) override;
 
 private:
-    float dx, dy;
+    float velocityX, velocityY;
 };

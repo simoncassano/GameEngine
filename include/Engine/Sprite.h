@@ -3,18 +3,16 @@
 #include <string>
 #include "Engine.h"
 
-struct SDL_Texture; // forward-declared, game code never needs SDL headers
+struct SDL_Texture;
 
 namespace GameEngine
 {
-    struct Rect
+    struct Hitbox
     {
-        float x, y, w, h;
+        float x, y, width, height;
     };
 
-    // Root class for everything drawn on screen. Game classes inherit from it
-    // and override tick() and the event functions they care about.
-    // Always create sprites with std::make_shared and add them to the Engine.
+    enum class Direction { RIGHT, LEFT, UP, DOWN };
     class Sprite : public std::enable_shared_from_this<Sprite>
     {
     public:
@@ -22,31 +20,38 @@ namespace GameEngine
         Sprite(const Sprite &other) = delete;
         Sprite &operator=(const Sprite &other) = delete;
 
-        void draw(Engine &eng) const; // Inte virtual
-        const Rect &getRect() const { return rect; }
+        void draw(Engine &engine) const;
+        const Hitbox &getHitbox() const { return hitbox; }
         void move(float dx, float dy)
         {
-            rect.x += dx;
-            rect.y += dy;
+            hitbox.x += dx;
+            hitbox.y += dy;
         }
         void setPosition(float x, float y)
         {
-            rect.x = x;
-            rect.y = y;
+            hitbox.x = x;
+            hitbox.y = y;
         }
         bool collidedWith(const SpritePtr &other) const;
 
-        virtual void tick(Engine &eng) = 0;
-        virtual void onKeyDown(Engine &eng, Key key) {}
-        virtual void onMouseDown(Engine &eng, float x, float y) {}
-        virtual void onCollisionWith(Engine &eng, SpritePtr other) {}
+        virtual void tick(Engine &engine) = 0;
+        virtual void onKeyDown(Engine &engine, Key key) {}
+        virtual void onMouseDown(Engine &engine, float x, float y) {}
+        virtual void onCollisionWith(Engine &engine, SpritePtr other) {}
+
+        void setDirection(Direction direction);
+        Direction getDirection() const { return facing; }
+
+        bool isOffScreen(const Engine &engine) const;
 
     protected:
-        // imagePath should be one of the paths in Constants.h
-        Sprite(Engine &eng, const std::string &imagePath, float x, float y, float scale = 1.0f);
+        Sprite(Engine &engine, const std::string &imagePath, float x, float y, float scale = 1.0f);
 
     private:
-        Rect rect;
-        SDL_Texture *image = nullptr; // Alla Sprites har en image
+        Hitbox hitbox;
+        SDL_Texture *image = nullptr;
+        Direction facing = Direction::UP;
+        double angle = 0;
+
     };
 }

@@ -7,16 +7,16 @@
 
 namespace GameEngine
 {
-    Sprite::Sprite(Engine &eng, const std::string &imagePath, float x, float y, float scale)
+    Sprite::Sprite(Engine &engine, const std::string &imagePath, float x, float y, float scale)
     {
-        image = IMG_LoadTexture(eng.getRen(), imagePath.c_str());
+        image = IMG_LoadTexture(engine.getRenderer(), imagePath.c_str());
         if (!image)
         {
             std::cerr << "No such file: " << imagePath << std::endl;
             std::exit(EXIT_FAILURE);
         }
         SDL_SetTextureScaleMode(image, SDL_SCALEMODE_NEAREST); // keep pixel art sharp
-        rect = {x, y, image->w * scale, image->h * scale};
+        hitbox = {x, y, image->w * scale, image->h * scale};
     }
 
     Sprite::~Sprite()
@@ -24,16 +24,34 @@ namespace GameEngine
         SDL_DestroyTexture(image);
     }
 
-    void Sprite::draw(Engine &eng) const
+    void Sprite::draw(Engine &engine) const
     {
-        SDL_FRect r{rect.x, rect.y, rect.w, rect.h};
-        SDL_RenderTexture(eng.getRen(), image, nullptr, &r);
+        SDL_FRect destination{hitbox.x, hitbox.y, hitbox.width, hitbox.height};
+        SDL_RenderTextureRotated(engine.getRenderer(), image, nullptr, &destination, angle, nullptr, SDL_FLIP_NONE);
     }
-
     bool Sprite::collidedWith(const SpritePtr &other) const
     {
-        SDL_FRect a{rect.x, rect.y, rect.w, rect.h};
-        SDL_FRect b{other->rect.x, other->rect.y, other->rect.w, other->rect.h};
-        return SDL_HasRectIntersectionFloat(&a, &b);
+        SDL_FRect ownRect{hitbox.x, hitbox.y, hitbox.width, hitbox.height};
+        SDL_FRect otherRect{other->hitbox.x, other->hitbox.y, other->hitbox.width, other->hitbox.height};
+        return SDL_HasRectIntersectionFloat(&ownRect, &otherRect);
+    }
+
+    void Sprite::setDirection(Direction direction)
+    {
+        facing = direction;
+        switch (direction)
+        {
+            case Direction::UP:    angle = 0;   break;
+            case Direction::RIGHT: angle = 90;  break;
+            case Direction::DOWN:  angle = 180; break;
+            case Direction::LEFT:  angle = 270; break;
+        }
+    }
+
+    bool Sprite::isOffScreen(const Engine &engine) const
+    {
+        bool outsideX = hitbox.x + hitbox.width < 0 || hitbox.x > engine.getWidth();
+        bool outsideY = hitbox.y + hitbox.height < 0 || hitbox.y > engine.getHeight();
+        return outsideX || outsideY;
     }
 }

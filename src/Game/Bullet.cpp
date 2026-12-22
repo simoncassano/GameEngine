@@ -10,21 +10,32 @@ namespace
     constexpr float SCALE = 2.0f;
 }
 
-Bullet::Bullet(Engine &eng, float x, float y)
-    : Sprite(eng, constants::bullet_str, x, y, SCALE) {}
+Bullet::Bullet(Engine &engine, float x, float y, Direction direction)
+    : Sprite(engine, constants::bullet_str, x, y, SCALE) 
+    {
+        setDirection(direction);
+    }
 
-void Bullet::tick(Engine &eng)
+void Bullet::tick(Engine &engine)
 {
-    move(0, -SPEED);
-    if (getRect().y + getRect().h < 0) // missed, left the screen
-        eng.remove(shared_from_this());
+    switch (getDirection())
+    {
+    case Direction::RIGHT: move(SPEED, 0);  break;
+    case Direction::LEFT:  move(-SPEED, 0); break;
+    case Direction::UP:    move(0, -SPEED); break;
+    case Direction::DOWN:  move(0, SPEED);  break;
+    }
+
+    if (isOffScreen(engine)){
+        engine.remove(shared_from_this());
+    }
 }
 
-void Bullet::onCollisionWith(Engine &eng, SpritePtr other)
+void Bullet::onCollisionWith(Engine &engine, SpritePtr other)
 {
     if (std::dynamic_pointer_cast<Enemy>(other))
     {
-        eng.remove(other);
-        eng.remove(shared_from_this());
+        engine.remove(other);
+        engine.remove(shared_from_this());
     }
 }

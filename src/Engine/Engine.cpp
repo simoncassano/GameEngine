@@ -22,6 +22,7 @@ namespace GameEngine
             case SDLK_DOWN:   return Key::Down;
             case SDLK_SPACE:  return Key::Space;
             case SDLK_ESCAPE: return Key::Escape;
+            case SDLK_W:      return Key::W;
             default:          return Key::Other;
             }
         }
@@ -36,6 +37,7 @@ namespace GameEngine
             case Key::Down:   return SDL_SCANCODE_DOWN;
             case Key::Space:  return SDL_SCANCODE_SPACE;
             case Key::Escape: return SDL_SCANCODE_ESCAPE;
+            case Key::W:      return SDL_SCANCODE_W;
             default:          return SDL_SCANCODE_UNKNOWN;
             }
         }
@@ -50,15 +52,15 @@ namespace GameEngine
             std::exit(EXIT_FAILURE);
         }
 
-        win = SDL_CreateWindow(config.gameName.c_str(), constants::gScreenWidth, constants::gScreenHeight, 0);
-        if (!win)
+        window = SDL_CreateWindow(config.gameName.c_str(), constants::gScreenWidth, constants::gScreenHeight, 0);
+        if (!window)
         {
             std::cerr << "SDL_CreateWindow failed: " << SDL_GetError() << std::endl;
             std::exit(EXIT_FAILURE);
         }
 
-        ren = SDL_CreateRenderer(win, nullptr);
-        if (!ren)
+        renderer = SDL_CreateRenderer(window, nullptr);
+        if (!renderer)
         {
             std::cerr << "SDL_CreateRenderer failed: " << SDL_GetError() << std::endl;
             std::exit(EXIT_FAILURE);
@@ -70,29 +72,29 @@ namespace GameEngine
     Engine::~Engine()
     {
         // Sprites own textures, so release them before the renderer
-        added.clear();
-        removed.clear();
+        spritesToAdd.clear();
+        spritesToRemove.clear();
         sprites.clear();
 
-        SDL_DestroyRenderer(ren);
-        SDL_DestroyWindow(win);
+        SDL_DestroyRenderer(renderer);
+        SDL_DestroyWindow(window);
         SDL_Quit();
     }
 
-    void Engine::add(SpritePtr spr)
+    void Engine::add(SpritePtr sprite)
     {
-        added.push_back(spr);
+        spritesToAdd.push_back(sprite);
     }
 
-    void Engine::remove(SpritePtr spr)
+    void Engine::remove(SpritePtr sprite)
     {
-        removed.push_back(spr);
+        spritesToRemove.push_back(sprite);
     }
 
     bool Engine::isKeyDown(Key key) const
     {
-        SDL_Scancode sc = toScancode(key);
-        return sc != SDL_SCANCODE_UNKNOWN && SDL_GetKeyboardState(nullptr)[sc];
+        SDL_Scancode scancode = toScancode(key);
+        return scancode != SDL_SCANCODE_UNKNOWN && SDL_GetKeyboardState(nullptr)[scancode];
     }
 
     int Engine::getWidth() const { return constants::gScreenWidth; }
@@ -100,12 +102,12 @@ namespace GameEngine
 
     void Engine::run()
     {
-        const Uint64 TICKINTERVAL = 1000 / framesPerSecond; // In milliseconds
+        const Uint64 frameDuration = 1000 / framesPerSecond; // In milliseconds
 
         running = true;
         while (running)
         {
-            Uint64 nextTick = SDL_GetTicks() + TICKINTERVAL;
+            Uint64 nextFrameTime = SDL_GetTicks() + frameDuration;
 
             // 1. Events
             SDL_Event event;
@@ -118,19 +120,19 @@ namespace GameEngine
                     break;
                 case SDL_EVENT_KEY_DOWN:
                     if (!event.key.repeat)
-                        for (SpritePtr spr : sprites)
-                            spr->onKeyDown(*this, toKey(event.key.key));
+                        for (SpritePtr sprite : sprites)
+                            sprite->onKeyDown(*this, toKey(event.key.key));
                     break;
                 case SDL_EVENT_MOUSE_BUTTON_DOWN:
-                    for (SpritePtr spr : sprites)
-                        spr->onMouseDown(*this, event.button.x, event.button.y);
+                    for (SpritePtr sprite : sprites)
+                        sprite->onMouseDown(*this, event.button.x, event.button.y);
                     break;
                 }
             }
 
             // 2. Update
-            for (SpritePtr spr : sprites)
-                spr->tick(*this);
+            for (SpritePtr sprite : sprites)
+                sprite->tick(*this);
 
             // 3. Collisions
             for (size_t i = 0; i < sprites.size(); i++)
@@ -142,23 +144,23 @@ namespace GameEngine
                     }
 
             // 4. Apply adds/removes (deferred so the lists aren't changed while iterating)
-            for (SpritePtr spr : added)
-                sprites.push_back(spr);
-            added.clear();
+            for (SpritePtr sprite : spritesToAdd)
+                sprites.push_back(sprite);
+            spritesToAdd.clear();
 
-            for (SpritePtr spr : removed)
-                std::erase(sprites, spr);
-            removed.clear();
+            for (SpritePtr sprite : spritesToRemove)
+                std::erase(sprites, sprite);
+            spritesToRemove.clear();
 
             // 5. Draw
-            SDL_SetRenderDrawColor(ren, 0, 0, 0, 255);
-            SDL_RenderClear(ren);
-            for (SpritePtr spr : sprites)
-                spr->draw(*this);
-            SDL_RenderPresent(ren);
+            SDL_SetRenderDrawColor(renderer, 0, 0, 0, 255);
+            SDL_RenderClear(renderer);
+            for (SpritePtr sprite : sprites)
+                sprite->draw(*this);
+            SDL_RenderPresent(renderer);
 
             // 6. Wait to keep the frame rate
-            Sint64 delay = static_cast<Sint64>(nextTick) - static_cast<Sint64>(SDL_GetTicks());
+            Sint64 delay = static_cast<Sint64>(nextFrameTime) - static_cast<Sint64>(SDL_GetTicks());
             if (delay > 0)
                 SDL_Delay(static_cast<Uint32>(delay));
         }

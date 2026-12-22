@@ -3,7 +3,6 @@
 #include <memory>
 #include <string>
 
-// SDL types are only forward-declared so that game code never needs SDL headers
 struct SDL_Window;
 struct SDL_Renderer;
 
@@ -15,8 +14,7 @@ namespace GameEngine
         std::string gameName = "Game";
     };
 
-    // The keys the engine reports to the game (instead of SDL key codes)
-    enum class Key { Left, Right, Up, Down, Space, Escape, Other };
+    enum class Key { Left, Right, Up, Down, Space, Escape, W, Other };
 
     class Sprite;
     typedef std::shared_ptr<Sprite> SpritePtr;
@@ -29,8 +27,8 @@ namespace GameEngine
         Engine &operator=(const Engine &) = delete;
         ~Engine();
 
-        void add(SpritePtr spr);
-        void remove(SpritePtr spr);
+        void add(SpritePtr sprite);
+        void remove(SpritePtr sprite);
         void run();
         void quit() { running = false; }
 
@@ -38,13 +36,13 @@ namespace GameEngine
         int getWidth() const;
         int getHeight() const;
 
-        SDL_Renderer *getRen() const { return ren; } // used internally by Sprite
+        SDL_Renderer *getRenderer() const { return renderer; } // used internally by Sprite
 
     private:
         int framesPerSecond;
         bool running = false;
-        SDL_Window *win = nullptr;
-        SDL_Renderer *ren = nullptr;
-        std::vector<SpritePtr> sprites, added, removed;
+        SDL_Window *window = nullptr;
+        SDL_Renderer *renderer = nullptr;
+        std::vector<SpritePtr> sprites, spritesToAdd, spritesToRemove;
     };
 }

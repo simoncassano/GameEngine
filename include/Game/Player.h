@@ -5,8 +5,9 @@
 class Player : public GameEngine::Sprite
 {
 public:
-    Player(GameEngine::Engine &eng, float x, float y);
-    void tick(GameEngine::Engine &eng) override;
-    void onKeyDown(GameEngine::Engine &eng, GameEngine::Key key) override;
-    void onCollisionWith(GameEngine::Engine &eng, GameEngine::SpritePtr other) override;
+    Player(GameEngine::Engine &engine, float x, float y);
+    void tick(GameEngine::Engine &engine) override;
+    void onKeyDown(GameEngine::Engine &engine, GameEngine::Key key) override;
+    void onCollisionWith(GameEngine::Engine &engine, GameEngine::SpritePtr other) override;
+
 };

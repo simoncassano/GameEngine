@@ -12,35 +12,35 @@ namespace
     constexpr float SCALE = 4.0f;
 }
 
-Player::Player(Engine &eng, float x, float y)
-    : Sprite(eng, constants::player_str, x, y, SCALE) {}
+Player::Player(Engine &engine, float x, float y)
+    : Sprite(engine, constants::player_str, x, y, SCALE) {}
 
-void Player::tick(Engine &eng)
+void Player::tick(Engine &engine)
 {
     float dx = 0, dy = 0;
-    if (eng.isKeyDown(Key::Left))  dx -= SPEED;
-    if (eng.isKeyDown(Key::Right)) dx += SPEED;
-    if (eng.isKeyDown(Key::Up))    dy -= SPEED;
-    if (eng.isKeyDown(Key::Down))  dy += SPEED;
+    if (engine.isKeyDown(Key::Left))  { dx -= SPEED; setDirection(Direction::LEFT); }
+    if (engine.isKeyDown(Key::Right)) { dx += SPEED; setDirection(Direction::RIGHT); }
+    if (engine.isKeyDown(Key::Up))    { dy -= SPEED; setDirection(Direction::UP); }
+    if (engine.isKeyDown(Key::Down))  { dy += SPEED; setDirection(Direction::DOWN); }
 
-    const Rect &r = getRect();
-    setPosition(std::clamp(r.x + dx, 0.0f, eng.getWidth() - r.w),
-                std::clamp(r.y + dy, 0.0f, eng.getHeight() - r.h));
+    const Hitbox &hitbox = getHitbox();
+    setPosition(std::clamp(hitbox.x + dx, 0.0f, engine.getWidth() - hitbox.width),
+                std::clamp(hitbox.y + dy, 0.0f, engine.getHeight() - hitbox.height));
 }
 
-void Player::onKeyDown(Engine &eng, Key key)
+void Player::onKeyDown(Engine &engine, Key key)
 {
     if (key == Key::Space)
     {
-        const Rect &r = getRect();
-        eng.add(std::make_shared<Bullet>(eng, r.x + r.w / 2, r.y));
+        const Hitbox &hitbox = getHitbox();
+        engine.add(std::make_shared<Bullet>(engine, hitbox.x + hitbox.width / 2, hitbox.y + hitbox.height / 2, getDirection()));
     }
     else if (key == Key::Escape)
-        eng.quit();
+        engine.quit();
 }
 
-void Player::onCollisionWith(Engine &eng, SpritePtr other)
+void Player::onCollisionWith(Engine &engine, SpritePtr other)
 {
     if (std::dynamic_pointer_cast<Enemy>(other))
-        eng.quit(); // game over
+        engine.quit();
 }

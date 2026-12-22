@@ -5,7 +5,7 @@
 class Bullet : public GameEngine::Sprite
 {
 public:
-    Bullet(GameEngine::Engine &eng, float x, float y);
-    void tick(GameEngine::Engine &eng) override;
-    void onCollisionWith(GameEngine::Engine &eng, GameEngine::SpritePtr other) override;
+    Bullet(GameEngine::Engine &engine, float x, float y, GameEngine::Direction direction);
+    void tick(GameEngine::Engine &engine) override;
+    void onCollisionWith(GameEngine::Engine &engine, GameEngine::SpritePtr other) override;
 };
