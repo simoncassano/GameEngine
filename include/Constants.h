@@ -14,7 +14,7 @@ namespace constants
 	const std::string bg_str  { gResPath + "images/bg.jpg" };
     const std::string sample_str { gResPath + "sounds/sample.wav"};
 
-	constexpr const char* gameName { "NAMN"};
+	constexpr const char* gameName {"NAMN"};
 }
 
 #endif
