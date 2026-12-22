@@ -8,17 +8,42 @@ using namespace constants;
 namespace GameEngine
 {
 
-    Engine::Engine(const char* gameName)
+    Engine::Engine(const EngineConfig& config)
+        : framesPerSecond(config.framesPerSecond), win(nullptr), ren(nullptr)
     {
-        win = SDL_CreateWindow(gameName, cnts::gScreenWidth, cnts::gScreenHeight, 0);
-        ren = SDL_CreateRenderer(win, "test");
+        if (!SDL_Init(SDL_INIT_VIDEO))
+        {
+            std::cerr << "SDL_Init failed: " << SDL_GetError() << std::endl;
+            exit(EXIT_FAILURE);
+        }
+
+        win = SDL_CreateWindow(config.gameName.c_str(), cnts::gScreenWidth, cnts::gScreenHeight, 0);
+        if (!win)
+        {
+            std::cerr << "SDL_CreateWindow failed: " << SDL_GetError() << std::endl;
+            exit(EXIT_FAILURE);
+        }
+
+        ren = SDL_CreateRenderer(win, NULL);
+        if (!ren)
+        {
+            std::cerr << "SDL_CreateRenderer failed: " << SDL_GetError() << std::endl;
+            exit(EXIT_FAILURE);
+        }
+
         srand(time(NULL));
     }
 
     Engine::~Engine()
     {
+        // Sprites own textures, so release them before the renderer
+        added.clear();
+        removed.clear();
+        sprites.clear();
+
         SDL_DestroyRenderer(ren);
         SDL_DestroyWindow(win);
+        SDL_Quit();
     }
 
     void Engine::add(SpritePtr spr)
@@ -33,8 +58,7 @@ namespace GameEngine
 
     void Engine::run()
     {
-        const int FPS = 60;                  // Frames Per Second
-        const int TICKINTERVAL = 1000 / FPS; // In miliseconds
+        const int TICKINTERVAL = 1000 / framesPerSecond; // In miliseconds
 
         bool running = true;
         while (running)
@@ -77,14 +101,12 @@ namespace GameEngine
             } // for spr
             removed.clear();
 
-            for (SpritePtr sp1 : sprites)
-                for (SpritePtr sp2 : sprites)
-                    if (sp1 != sp2 && sp1->collidedWith(sp2))
-                    {
-                        sp1->onCollisionWith(sp2);
-                        sp2->onCollisionWith(sp1);
-                    }
-
+            for (size_t i = 0; i < sprites.size(); i++)
+                for (size_t j = i + 1; j < sprites.size(); j++)
+                    if (sprites[i]->collidedWith(sprites[j])) {
+                        sprites[i]->onCollisionWith(sprites[j]);
+                        sprites[j]->onCollisionWith(sprites[i]);
+        }
             SDL_SetRenderDrawColor(ren, 255, 255, 255, 255);
             SDL_RenderClear(ren);
             for (SpritePtr spr : sprites)
@@ -98,7 +120,5 @@ namespace GameEngine
                 
         } // while running
     } // run
-
-    Engine eng(constants::gameName);
 
 } // namspace gui
