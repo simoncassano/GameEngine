@@ -2,6 +2,7 @@
 #include "Engine/Sprite.h"
 #include "Engine/Constants.h"
 #include <SDL3/SDL.h>
+#include <SDL3_image/SDL_image.h>
 #include <algorithm>
 #include <cstdlib>
 #include <ctime>
@@ -76,6 +77,7 @@ namespace GameEngine
         spritesToRemove.clear();
         sprites.clear();
 
+        SDL_DestroyTexture(background);
         SDL_DestroyRenderer(renderer);
         SDL_DestroyWindow(window);
         SDL_Quit();
@@ -89,6 +91,18 @@ namespace GameEngine
     void Engine::remove(SpritePtr sprite)
     {
         spritesToRemove.push_back(sprite);
+    }
+
+    void Engine::setBackground(const std::string &imagePath)
+    {
+        SDL_Texture *newBackground = IMG_LoadTexture(renderer, imagePath.c_str());
+        if (!newBackground)
+        {
+            std::cerr << "Could not load background " << imagePath << ": " << SDL_GetError() << std::endl;
+            std::exit(EXIT_FAILURE);
+        }
+        SDL_DestroyTexture(background);
+        background = newBackground;
     }
 
     bool Engine::isKeyDown(Key key) const
@@ -190,6 +204,12 @@ namespace GameEngine
             camera.update();
             SDL_SetRenderDrawColor(renderer, 0, 0, 0, 255);
             SDL_RenderClear(renderer);
+            if (background)
+            {
+                SDL_FRect mapArea{-camera.getX(), -camera.getY(),
+                                  static_cast<float>(getWidth()), static_cast<float>(getHeight())};
+                SDL_RenderTextureTiled(renderer, background, nullptr, 1.0f, &mapArea);
+            }
             for (SpritePtr sprite : sprites)
             {
                 sprite->draw(*this);

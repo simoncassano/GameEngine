@@ -5,6 +5,7 @@
 
 struct SDL_Window;
 struct SDL_Renderer;
+struct SDL_Texture;
 
 namespace GameEngine
 {
@@ -12,6 +13,9 @@ namespace GameEngine
     {
         int framesPerSecond = 60;
         std::string gameName = "Game";
+        int screenWidth = 640, screenHeight = 480;
+        int mapWidth = 1280, mapHeight = 960;
+
     };
 
     enum class Key { Left, Right, Up, Down, Space, Escape, W, Other };
@@ -46,6 +50,7 @@ namespace GameEngine
 
         void add(SpritePtr sprite);
         void remove(SpritePtr sprite);
+        void setBackground(const std::string &imagePath); // tiled over the whole map
         void run();
         void quit() { running = false; }
 
@@ -63,6 +68,7 @@ namespace GameEngine
         bool running = false;
         SDL_Window *window = nullptr;
         SDL_Renderer *renderer = nullptr;
+        SDL_Texture *background = nullptr;
         std::vector<SpritePtr> sprites, spritesToAdd, spritesToRemove;
     };
 }

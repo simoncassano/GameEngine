@@ -17,6 +17,7 @@ namespace constants
     const std::string player_str { gResPath + "images/tile_0006.png" };
     const std::string enemy_str  { gResPath + "images/tile_0057.png" };
     const std::string bullet_str { gResPath + "images/bullet.png" };
+    const std::string background_str { gResPath + "images/images.png" };
     const std::string sample_str { gResPath + "sounds/sample.wav" };
 }
 
