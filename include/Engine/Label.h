@@ -10,7 +10,7 @@ namespace GameEngine
 {
     class Engine;
     class Label;
-    using Labelptr = std::shared_ptr<Label>;
+    using LabelPtr = std::shared_ptr<Label>;
 
     struct Color
     {
@@ -33,7 +33,7 @@ namespace GameEngine
         Label &operator=(const Label &) = delete;
 
         void setText(Engine &eng, const std::string &newText);
-        void setPosititon(float x, float y);
+        void setPosition(float x, float y);
         void setColor(Engine &eng, Color newColor);
 
         float getWidth() const { return w; }

@@ -53,6 +53,7 @@ namespace GameEngine
         int getWidth() const;  // map size, not window size
         int getHeight() const;
         Camera &getCamera() { return camera; }
+        const Camera &getCamera() const { return camera; }
 
         SDL_Renderer *getRenderer() const { return renderer; } // used internally by Sprite
 
