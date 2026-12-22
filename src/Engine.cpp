@@ -3,13 +3,15 @@
 #include "Constants.h"
 #include <iostream>
 
+using namespace constants;
+
 namespace GameEngine
 {
 
-    Engine::Engine()
+    Engine::Engine(const char* gameName)
     {
-        win = SDL_CreateWindow("Ett spel", cnts::gScreenWidth, cnts::gScreenHeight, 0);
-        ren = SDL_CreateRenderer(win, NULL);
+        win = SDL_CreateWindow(gameName, cnts::gScreenWidth, cnts::gScreenHeight, 0);
+        ren = SDL_CreateRenderer(win, "test");
         srand(time(NULL));
     }
 
@@ -90,11 +92,13 @@ namespace GameEngine
             SDL_RenderPresent(ren);
 
             Sint64 delay = nextTick - SDL_GetTicks();
-            if (delay > 0)
+            if (delay > 0){
                 SDL_Delay(delay);
+            }
+                
         } // while running
     } // run
 
-    Engine eng;
+    Engine eng(constants::gameName);
 
 } // namspace gui
