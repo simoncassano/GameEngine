@@ -18,10 +18,26 @@ Player::Player(Engine &engine, float x, float y)
 void Player::tick(Engine &engine)
 {
     float dx = 0, dy = 0;
-    if (engine.isKeyDown(Key::Left))  { dx -= SPEED; setDirection(Direction::LEFT); }
-    if (engine.isKeyDown(Key::Right)) { dx += SPEED; setDirection(Direction::RIGHT); }
-    if (engine.isKeyDown(Key::Up))    { dy -= SPEED; setDirection(Direction::UP); }
-    if (engine.isKeyDown(Key::Down))  { dy += SPEED; setDirection(Direction::DOWN); }
+    if (engine.isKeyDown(Key::Left))
+    {
+        dx -= SPEED;
+        setDirection(Direction::LEFT);
+    }
+    if (engine.isKeyDown(Key::Right))
+    {
+        dx += SPEED;
+        setDirection(Direction::RIGHT);
+    }
+    if (engine.isKeyDown(Key::Up))
+    {
+        dy -= SPEED;
+        setDirection(Direction::UP);
+    }
+    if (engine.isKeyDown(Key::Down))
+    {
+        dy += SPEED;
+        setDirection(Direction::DOWN);
+    }
 
     const Hitbox &hitbox = getHitbox();
     setPosition(std::clamp(hitbox.x + dx, 0.0f, engine.getWidth() - hitbox.width),
@@ -36,11 +52,15 @@ void Player::onKeyDown(Engine &engine, Key key)
         engine.add(std::make_shared<Bullet>(engine, hitbox.x + hitbox.width / 2, hitbox.y + hitbox.height / 2, getDirection()));
     }
     else if (key == Key::Escape)
+    {
         engine.quit();
+    }
 }
 
 void Player::onCollisionWith(Engine &engine, SpritePtr other)
 {
     if (std::dynamic_pointer_cast<Enemy>(other))
+    {
         engine.quit();
+    }
 }

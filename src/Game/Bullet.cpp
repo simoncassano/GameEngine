@@ -11,10 +11,10 @@ namespace
 }
 
 Bullet::Bullet(Engine &engine, float x, float y, Direction direction)
-    : Sprite(engine, constants::bullet_str, x, y, SCALE) 
-    {
-        setDirection(direction);
-    }
+    : Sprite(engine, constants::bullet_str, x, y, SCALE)
+{
+    setDirection(direction);
+}
 
 void Bullet::tick(Engine &engine)
 {
@@ -26,7 +26,8 @@ void Bullet::tick(Engine &engine)
     case Direction::DOWN:  move(0, SPEED);  break;
     }
 
-    if (isOffScreen(engine)){
+    if (isOffScreen(engine))
+    {
         engine.remove(shared_from_this());
     }
 }
